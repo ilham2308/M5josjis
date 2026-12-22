@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + M15 Multi Pattern</title>
+<title>XAU/USD M5 EMA 20 + M15/M30/H1 Multi Scanner</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px}
+.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:3px;flex-shrink:0}
 .info{display:flex;flex-direction:column;min-width:0}
 .row{display:flex;align-items:center;gap:3px}
 .dot{width:8px;height:8px;border-radius:50%;background:#9ca3af;display:inline-block;flex-shrink:0;transition:.3s}
@@ -32,7 +32,11 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px;border-radius:5px;font-size:9px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}.btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}.btn.inf{background:#d97706;color:#fff;border-color:#d97706}
-.main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column}
+.htf-note{display:none;align-items:center;justify-content:space-between;padding:4px 8px;font-size:9.5px;font-weight:800;border-bottom:1px solid #fde68a;background:#fffbeb;color:#92400e;gap:6px;flex-shrink:0}
+.htf-note.bull{background:#dcfce7;color:#166534;border-bottom-color:#86efac}
+.htf-note.bear{background:#fee2e2;color:#991b1b;border-bottom-color:#fca5a5}
+.htf-cls{background:rgba(0,0,0,.08);border:none;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:800;cursor:pointer;color:inherit}
+.main{flex:1;width:100%;min-height:0;display:flex;flex-direction:column}
 #tv,#pw,#nw,#iw{width:100%;height:100%}#pw,#nw,#iw{display:none;flex-direction:column}
 .sub{padding:6px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
@@ -48,6 +52,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .ilist{padding-left:16px;font-size:11px;color:#334155;line-height:1.5}.ilist li{margin-bottom:3px}
 .badge-g{background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
 .badge-r{background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
+.badge-y{background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
 </style>
 </head>
 <body>
@@ -66,39 +71,36 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
     <button id="bi" class="btn" onclick="goInfo()">Info</button>
   </div>
 </div>
+<div id="htfNote" class="htf-note">
+  <span id="htfTxt">📌 Info M30 / H1</span>
+  <button class="htf-cls" onclick="tutupNote()" title="Sembunyikan note">✕</button>
+</div>
 <div class="main">
   <div id="tv"></div>
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Aturan Anatomi M5 + Candle M15 + EMA 20</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>Scanner M5/M15 + Note SnD &amp; Breakout M30/H1</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Siklus Blok 15 Menit &amp; Filter EMA 20</div>
+        <div class="itit">1. Sinyal Utama M15 (Kedip BUY 🔥 / SELL 🔥)</div>
         <ul class="ilist">
-          <li>Sistem membaca blok waktu M15 utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b>.</li>
-          <li>Semua sinyal wajib <b>Confirmed Close</b> dan searah <b>EMA 20</b> (BUY di atas EMA 20, SELL di bawah EMA 20).</li>
+          <li><b>M15 Sweep &amp; 3x Bull/Bear (Anatomi M5):</b> Terdeteksi di akhir blok 15 menit (00–15, 15–30, 30–45, 45–00) dan searah <b>EMA 20</b>.</li>
+          <li><b>M15 Rev &amp; M15 Cont (2 Candle M15):</b> M15 ke-2 menutup menembus ekor High/Low M15 ke-1 dan searah <b>EMA 20</b>.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Pola Anatomi 3 Candle M5 (Dalam 1 Blok M15)</div>
+        <div class="itit">2. Note Khusus M30 &amp; H1 (Muncul Otomatis di Atas Chart)</div>
         <ul class="ilist">
-          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 SWEEP):</b> M5 ke-1 berlawanan arah &rarr; M5 ke-2 bebas &rarr; M5 ke-3 berbalik arah &amp; <b>Close menembus ekor M5 ke-1</b>.</li>
-          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(3x BEAR/BULL M15):</b> M5 ke-1, ke-2, dan ke-3 searah beruntun dan masing-masing <b>Close menembus ekor candle sebelumnya</b>.</li>
-        </ul>
-      </div>
-      <div class="icard">
-        <div class="itit">3. Pola 2 Candle M15 Utuh (M15-1 &rarr; M15-2)</div>
-        <ul class="ilist">
-          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 REV - Pembalikan):</b> M15 ke-1 Hijau &rarr; M15 ke-2 Merah dengan <b>Close menembus ekor bawah M15 ke-1</b> (dan sebaliknya untuk BUY).</li>
-          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 CONT - Penerusan):</b> M15 ke-1 Hijau &rarr; M15 ke-2 Hijau dengan <b>Close menembus ekor atas M15 ke-1</b> (dan sebaliknya untuk SELL).</li>
+          <li><span class="badge-g">💎 RBR / DBR</span> &amp; <span class="badge-r">💎 DBD / RBD</span> <b>(Zona SnD M30 &amp; H1):</b> Otomatis muncul di pita note atas saat candle M30 atau H1 membentuk pola SnD valid.</li>
+          <li><span class="badge-y">⚡ Tembus Ekor High / Low (M30 &amp; H1):</b> Muncul peringatan khusus di atas chart jika candle M30/H1 yang baru tutup menembus ekor atas (High) atau ekor bawah (Low) candle sebelumnya.</li>
         </ul>
       </div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false, testMode=false;
+var cF='', pL=false, tvInit=false, testMode=false, dismissedNote='';
 var D=document, H='https://';
 var TV_CDN=['s3','tradingview','com'].join('.');
 var BN_VIS=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
@@ -179,6 +181,11 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
+function tutupNote(){
+  dismissedNote = E('htfTxt').innerText;
+  E('htfNote').style.display = 'none';
+}
+
 function setDailyDot(curPrice, opPrice){
   var dot=E('dDot'), box=E('dailyBox'), diff=curPrice - opPrice;
   if(diff > 0){
@@ -215,6 +222,104 @@ function updateDailyBias(curPrice){
         }).catch(function(){});
     });
 }
+var htfStatus = {M30: null, H1: null};
+
+function renderHtfNote(){
+  if(testMode) return;
+  var msgs = [], dir = '';
+  ['H1','M30'].forEach(function(tf){
+    if(htfStatus[tf]){
+      msgs.push(htfStatus[tf].text);
+      if(!dir) dir = htfStatus[tf].dir;
+    }
+  });
+  var box = E('htfNote'), txt = E('htfTxt');
+  if(!msgs.length){
+    box.style.display = 'none';
+    return;
+  }
+  var fullMsg = '📌 ' + msgs.join('  |  ');
+  if(fullMsg === dismissedNote) return;
+  txt.innerText = fullMsg;
+  box.className = 'htf-note' + (dir ? ' ' + dir : '');
+  box.style.display = 'flex';
+}
+
+function analisaHTF(candles, tfLabel){
+  if(!Array.isArray(candles) || candles.length < 15) return;
+  var idx = candles.length - 2; // Candle M30 / H1 terakhir yang sudah CLOSE
+  var c0 = candles[idx], c1 = candles[idx - 1];
+  var b0 = Math.abs(c0.c - c0.o);
+  var sndFound = '', wickFound = '', dir = '';
+
+  // 1. Cek Pola SnD (RBR, DBD, RBD, DBR)
+  for(var baseLen = 1; baseLen <= 3; baseLen++){
+    var imp = candles[idx - baseLen - 1];
+    if(!imp) continue;
+    var impBody = Math.abs(imp.c - imp.o);
+    if(impBody <= 0) continue;
+
+    if(imp.c > imp.o){
+      var bHigh=-Infinity, bLow=Infinity, validB=true;
+      for(var b=idx-baseLen; b<idx; b++){
+        if(Math.abs(candles[b].c - candles[b].o) > impBody*0.55) validB=false;
+        if(candles[b].h > bHigh) bHigh=candles[b].h;
+        if(candles[b].l < bLow) bLow=candles[b].l;
+      }
+      if(validB && bLow >= imp.o && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.45){
+        sndFound = '💎 RBR'; dir = 'bull'; break;
+      }
+      if(validB && bLow >= imp.o && c0.c < c0.o && c0.c < bLow && b0 > impBody*0.45){
+        sndFound = '💎 RBD'; dir = 'bear'; break;
+      }
+    }
+
+    if(imp.c < imp.o){
+      var dHigh=-Infinity, dLow=Infinity, validD=true;
+      for(var d=idx-baseLen; d<idx; d++){
+        if(Math.abs(candles[d].c - candles[d].o) > impBody*0.55) validD=false;
+        if(candles[d].h > dHigh) dHigh=candles[d].h;
+        if(candles[d].l < dLow) dLow=candles[d].l;
+      }
+      if(validD && dHigh <= imp.o && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.45){
+        sndFound = '💎 DBD'; dir = 'bear'; break;
+      }
+      if(validD && dHigh <= imp.o && c0.c > c0.o && c0.c > dHigh && b0 > impBody*0.45){
+        sndFound = '💎 DBR'; dir = 'bull'; break;
+      }
+    }
+  }
+
+  // 2. Cek Penembusan Ekor High / Low Candle Sebelumnya
+  if(c0.c > c1.h){
+    wickFound = 'Close Tembus Ekor High ▲';
+    if(!dir) dir = 'bull';
+  } else if(c0.c < c1.l){
+    wickFound = 'Close Tembus Ekor Low ▼';
+    if(!dir) dir = 'bear';
+  } else if(c0.h > c1.h && c0.l >= c1.l){
+    wickFound = 'Sapu Ekor High ▲';
+    if(!dir) dir = 'bull';
+  } else if(c0.l < c1.l && c0.h <= c1.h){
+    wickFound = 'Sapu Ekor Low ▼';
+    if(!dir) dir = 'bear';
+  }
+
+  if(sndFound || wickFound){
+    var jam = new Date(c0.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+    var parts = [];
+    if(sndFound) parts.push(sndFound);
+    if(wickFound) parts.push(wickFound);
+    htfStatus[tfLabel] = {
+      dir: dir,
+      text: '[' + tfLabel + ' ' + jam + '] ' + parts.join(' + ')
+    };
+  } else {
+    htfStatus[tfLabel] = null;
+  }
+  renderHtfNote();
+}
+
 function analisaBlokM15(candles){
   if(testMode || !Array.isArray(candles) || candles.length < 30) return;
 
@@ -247,67 +352,27 @@ function analisaBlokM15(candles){
     return;
   }
 
-  // 3 Candle M5 untuk Blok M15 terbaru (M15 ke-2)
-  var c1 = candles[c3Idx - 2];
-  var c2 = candles[c3Idx - 1];
-  var c3 = candles[c3Idx];
-  var ema3 = emaArr[c3Idx];
-
-  // 3 Candle M5 untuk Blok M15 sebelumnya (M15 ke-1)
-  var p1 = candles[c3Idx - 5];
-  var p2 = candles[c3Idx - 4];
-  var p3 = candles[c3Idx - 3];
+  var c1 = candles[c3Idx - 2], c2 = candles[c3Idx - 1], c3 = candles[c3Idx], ema3 = emaArr[c3Idx];
+  var p1 = candles[c3Idx - 5], p2 = candles[c3Idx - 4], p3 = candles[c3Idx - 3];
 
   var validSeq = (c2.t - c1.t === 300000) && (c3.t - c2.t === 300000) &&
                  (p2.t - p1.t === 300000) && (p3.t - p2.t === 300000) &&
                  (c1.t - p3.t === 300000);
   var isEntryWindow = (lastClosedIdx === c3Idx) && validSeq;
 
-  // Konstruksi OHLC Candle M15 ke-1 (sebelumnya) dan M15 ke-2 (terbaru)
-  var m15_1 = {
-    o: p1.o,
-    h: Math.max(p1.h, p2.h, p3.h),
-    l: Math.min(p1.l, p2.l, p3.l),
-    c: p3.c
-  };
-  var m15_2 = {
-    o: c1.o,
-    h: Math.max(c1.h, c2.h, c3.h),
-    l: Math.min(c1.l, c2.l, c3.l),
-    c: c3.c
-  };
+  var m15_1 = { o: p1.o, h: Math.max(p1.h, p2.h, p3.h), l: Math.min(p1.l, p2.l, p3.l), c: p3.c };
+  var m15_2 = { o: c1.o, h: Math.max(c1.h, c2.h, c3.h), l: Math.min(c1.l, c2.l, c3.l), c: c3.c };
 
-  // --- POLA ANATOMI M5 (Dalam 1 Blok M15) ---
-  var isSellSweep = isEntryWindow &&
-    (c1.c > c1.o) && (c3.c < c3.o) && (c3.c < c1.l) && (c3.c < ema3);
+  var isSellSweep = isEntryWindow && (c1.c > c1.o) && (c3.c < c3.o) && (c3.c < c1.l) && (c3.c < ema3);
+  var isBuySweep  = isEntryWindow && (c1.c < c1.o) && (c3.c > c3.o) && (c3.c > c1.h) && (c3.c > ema3);
 
-  var isBuySweep = isEntryWindow &&
-    (c1.c < c1.o) && (c3.c > c3.o) && (c3.c > c1.h) && (c3.c > ema3);
+  var isSell3Bear = isEntryWindow && (c1.c < c1.o) && (c2.c < c2.o) && (c2.c < c1.l) && (c3.c < c3.o) && (c3.c < c2.l) && (c3.c < ema3);
+  var isBuy3Bull  = isEntryWindow && (c1.c > c1.o) && (c2.c > c2.o) && (c2.c > c1.h) && (c3.c > c3.o) && (c3.c > c2.h) && (c3.c > ema3);
 
-  var isSell3Bear = isEntryWindow &&
-    (c1.c < c1.o) &&
-    (c2.c < c2.o) && (c2.c < c1.l) &&
-    (c3.c < c3.o) && (c3.c < c2.l) && (c3.c < ema3);
-
-  var isBuy3Bull = isEntryWindow &&
-    (c1.c > c1.o) &&
-    (c2.c > c2.o) && (c2.c > c1.h) &&
-    (c3.c > c3.o) && (c3.c > c2.h) && (c3.c > ema3);
-
-  // --- POLA 2 CANDLE M15 UTUH (M15 ke-1 -> M15 ke-2) ---
-  // M15 Reversal: M15-1 Hijau -> M15-2 Merah tembus ekor bawah M15-1 (dan sebaliknya)
-  var isM15RevSell = isEntryWindow &&
-    (m15_1.c > m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
-
-  var isM15RevBuy = isEntryWindow &&
-    (m15_1.c < m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
-
-  // M15 Continuation: M15-1 Hijau -> M15-2 Hijau tembus ekor atas M15-1 (dan sebaliknya)
-  var isM15ContBuy = isEntryWindow &&
-    (m15_1.c > m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
-
-  var isM15ContSell = isEntryWindow &&
-    (m15_1.c < m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
+  var isM15RevSell  = isEntryWindow && (m15_1.c > m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
+  var isM15RevBuy   = isEntryWindow && (m15_1.c < m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
+  var isM15ContBuy  = isEntryWindow && (m15_1.c > m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
+  var isM15ContSell = isEntryWindow && (m15_1.c < m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
 
   var buyLabel = '';
   if(isBuySweep) buyLabel = '🔺 M15 SWEEP';
@@ -336,27 +401,28 @@ function analisaBlokM15(candles){
   }
 }
 
-function cekSinyal(){
-  fetch(H+BN_VIS+'&interval=5m&limit=60')
+function fetchTF(bnInt, ccAgg, cb){
+  fetch(H+BN_VIS+'&interval='+bnInt+'&limit=60')
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(k){
-      var list = k.map(function(x){
-        return {t:x[0], o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])};
-      });
-      analisaBlokM15(list);
+      cb(k.map(function(x){ return {t:x[0], o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])}; }));
     })
     .catch(function(){
-      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5')
+      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate='+ccAgg)
         .then(function(r){ return r.json(); })
         .then(function(res){
-          var list = res.Data.Data.map(function(x){
-            return {t:x.time*1000, o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)};
-          });
-          analisaBlokM15(list);
+          cb(res.Data.Data.map(function(x){ return {t:x.time*1000, o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)}; }));
         }).catch(function(){});
     });
 }
 
+function cekSinyal(){
+  fetchTF('5m', 5, analisaBlokM15);
+  fetchTF('30m', 30, function(list){ analisaHTF(list, 'M30'); });
+  fetchTF('1h', 60, function(list){ analisaHTF(list, 'H1'); });
+}
+
+// Klik SW untuk tes kedipan tombol & pita note M30/H1 di atas chart
 E('sigSW').style.cursor='pointer';
 E('sigSW').onclick=function(){
   if(testMode) return;
@@ -364,7 +430,9 @@ E('sigSW').onclick=function(){
   E('patBadge').className='pat bull'; E('patBadge').innerText='🔺 M15 CONT';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
   E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
-  setTimeout(function(){ testMode=false; cekSinyal(); }, 4000);
+  E('htfTxt').innerText='📌 [H1] 💎 DBR + Close Tembus Ekor High ▲  |  [M30] Sapu Ekor High ▲';
+  E('htfNote').className='htf-note bull'; E('htfNote').style.display='flex';
+  setTimeout(function(){ testMode=false; E('htfNote').style.display='none'; cekSinyal(); }, 4000);
 };
 
 E('dailyBox').style.cursor='pointer';
