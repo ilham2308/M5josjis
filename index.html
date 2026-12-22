@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20</title>
+<title>XAU/USD M5 EMA 20 + M15 3-Candle Sweep</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -45,13 +45,16 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .icard{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:5px}
 .itit{font-size:12px;font-weight:800;color:#0f172a}
 .itxt{font-size:11px;color:#334155;line-height:1.45}.itxt b{color:#0f172a}
+.ilist{padding-left:16px;font-size:11px;color:#334155;line-height:1.5}.ilist li{margin-bottom:3px}
+.badge-g{background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
+.badge-r{background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="info">
     <div class="row" id="dailyBox" title="Cek arah Open Daily"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
-    <div class="subrow"><span id="s" class="ses">Memuat...</span><span id="patBadge" class="pat">Ready</span></div>
+    <div class="subrow"><span id="s" class="ses">Memuat...</span><span id="patBadge" class="pat">⏳ M15 1/3</span></div>
   </div>
   <div class="nav">
     <span id="sigSW" class="sig sw-off">SW</span>
@@ -68,21 +71,37 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Informasi Sistem</span><span>M5</span></div>
+    <div class="sub i"><span>Aturan Anatomi M15 (3 Candle M5) + EMA 20</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">Catatan Aturan</div>
-        <div class="itxt">Area ini siap diisi aturan strategi baru kamu.</div>
+        <div class="itit">1. Siklus Blok 15 Menit (3 Candle M5)</div>
+        <ul class="ilist">
+          <li>Sistem membaca blok waktu M15 utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b> (terdiri dari Candle M5 ke-1, ke-2, dan ke-3).</li>
+          <li>Sinyal hanya aktif setelah <b>Candle M5 ke-3 resmi tutup (close)</b> untuk siap entri di candle M5 berikutnya.</li>
+        </ul>
+      </div>
+      <div class="icard">
+        <div class="itit">2. Syarat Sinyal SELL &amp; BUY</div>
+        <ul class="ilist">
+          <li><span class="badge-r">SELL 🔥</span> <b>(🔻 M15 SWEEP):</b> M5 ke-1 <b>Hijau</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Merah</b> dengan <b>Close di bawah Low (ekor bawah) M5 ke-1</b> serta <b>Close di bawah EMA 20</b>.</li>
+          <li><span class="badge-g">BUY 🔥</span> <b>(🔺 M15 SWEEP):</b> M5 ke-1 <b>Merah</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Hijau</b> dengan <b>Close di atas High (ekor atas) M5 ke-1</b> serta <b>Close di atas EMA 20</b>.</li>
+        </ul>
       </div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false;
+var cF='', pL=false, tvInit=false, testMode=false;
 var D=document, H='https://';
 var TV_CDN=['s3','tradingview','com'].join('.');
+var BN_VIS=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
+var CC_API=['min-api','cryptocompare','com'].join('.')+'/data/v2/';
 
 function E(i){ return D.getElementById(i); }
+
+function todayKey(){
+  return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+}
 
 function tick(){
   var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
@@ -153,17 +172,163 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
-// ==========================================
-// TEMPAT LOGIKA SINYAL BARU KAMU DI SINI
-// Class tombol aktif:
-// E('sigB').className = 'sig b-on';
-// E('sigS').className = 'sig s-on';
-// E('sigSW').className = 'sig sw-on';
-// E('patBadge').className = 'pat bull'; // atau 'pat bear'
-// ==========================================
+function setDailyDot(curPrice, opPrice){
+  var dot=E('dDot'), box=E('dailyBox'), diff=curPrice - opPrice;
+  if(diff > 0){
+    dot.className='dot up';
+    box.title='Candle Daily NAIK (+'+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
+  } else if(diff < 0){
+    dot.className='dot dn';
+    box.title='Candle Daily TURUN ('+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
+  } else {
+    dot.className='dot';
+    box.title='Harga sama dengan Open Daily ('+opPrice.toFixed(2)+')';
+  }
+}
+
+function updateDailyBias(curPrice){
+  var manDate = localStorage.getItem('xau_man_d_date');
+  var manOpen = parseFloat(localStorage.getItem('xau_man_d_open'));
+  if(manDate === todayKey() && !isNaN(manOpen) && manOpen > 0){
+    setDailyDot(curPrice, manOpen);
+    return;
+  }
+  fetch(H+BN_VIS+'&interval=1d&limit=1')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){
+      if(!Array.isArray(d) || !d.length) throw 0;
+      setDailyDot(curPrice, parseFloat(d[0][1]));
+    })
+    .catch(function(){
+      fetch(H+CC_API+'histoday?fsym=PAXG&tsym=USD&limit=1')
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          var arr = res.Data.Data;
+          setDailyDot(curPrice, parseFloat(arr[arr.length-1].open));
+        }).catch(function(){});
+    });
+}
+function analisaBlokM15(candles){
+  if(testMode || !Array.isArray(candles) || candles.length < 30) return;
+
+  var mult = 2 / (20 + 1), emaArr = [candles[0].c];
+  for(var i = 1; i < candles.length; i++){
+    emaArr.push((candles[i].c - emaArr[i-1]) * mult + emaArr[i-1]);
+  }
+
+  var liveCandle = candles[candles.length - 1];
+  updateDailyBias(liveCandle.c);
+
+  var liveMin = new Date(liveCandle.t).getUTCMinutes();
+  var stepInM15 = Math.floor((liveMin % 15) / 5) + 1;
+
+  var lastClosedIdx = candles.length - 2;
+  var c3Idx = -1;
+  for(var k = lastClosedIdx; k >= 2; k--){
+    var m = new Date(candles[k].t).getUTCMinutes();
+    if(m % 15 === 10){
+      c3Idx = k;
+      break;
+    }
+  }
+
+  var pb = E('patBadge'), elB = E('sigB'), elS = E('sigS');
+  if(c3Idx < 2){
+    pb.className = 'pat'; pb.innerText = '⏳ M15 ' + stepInM15 + '/3';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+    return;
+  }
+
+  var c1 = candles[c3Idx - 2];
+  var c2 = candles[c3Idx - 1];
+  var c3 = candles[c3Idx];
+  var ema3 = emaArr[c3Idx];
+
+  var validSeq = (c2.t - c1.t === 300000) && (c3.t - c2.t === 300000);
+  var isEntryWindow = (lastClosedIdx === c3Idx) && validSeq;
+
+  var isSellSweep = isEntryWindow &&
+    (c1.c > c1.o) &&
+    (c3.c < c3.o) &&
+    (c3.c < c1.l) &&
+    (c3.c < ema3);
+
+  var isBuySweep = isEntryWindow &&
+    (c1.c < c1.o) &&
+    (c3.c > c3.o) &&
+    (c3.c > c1.h) &&
+    (c3.c > ema3);
+
+  if(isBuySweep){
+    pb.className = 'pat bull'; pb.innerText = '🔺 M15 SWEEP';
+    elB.className = 'sig b-on'; elB.innerText = 'BUY 🔥';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+  } else if(isSellSweep){
+    pb.className = 'pat bear'; pb.innerText = '🔻 M15 SWEEP';
+    elS.className = 'sig s-on'; elS.innerText = 'SELL 🔥';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+  } else {
+    pb.className = 'pat'; pb.innerText = '⏳ M15 ' + stepInM15 + '/3';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+  }
+}
+
+function cekSinyal(){
+  fetch(H+BN_VIS+'&interval=5m&limit=60')
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(k){
+      var list = k.map(function(x){
+        return {t:x[0], o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])};
+      });
+      analisaBlokM15(list);
+    })
+    .catch(function(){
+      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5')
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          var list = res.Data.Data.map(function(x){
+            return {t:x.time*1000, o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)};
+          });
+          analisaBlokM15(list);
+        }).catch(function(){});
+    });
+}
+
+E('sigSW').style.cursor='pointer';
+E('sigSW').onclick=function(){
+  if(testMode) return;
+  testMode=true;
+  E('patBadge').className='pat bear'; E('patBadge').innerText='🔻 M15 SWEEP';
+  E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
+  E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
+  setTimeout(function(){ testMode=false; cekSinyal(); }, 4000);
+};
+
+E('dailyBox').style.cursor='pointer';
+E('dailyBox').onclick=function(){
+  var v=prompt('Masukkan harga OPEN Daily awal hari dari broker kamu (kosongkan untuk otomatis):');
+  if(v===null) return;
+  var cl=v.trim().replace(',','.');
+  if(cl===''){
+    localStorage.removeItem('xau_man_d_date');
+    localStorage.removeItem('xau_man_d_open');
+    cekSinyal();
+    return;
+  }
+  var n=parseFloat(cl);
+  if(!isNaN(n) && n>0){
+    localStorage.setItem('xau_man_d_date', todayKey());
+    localStorage.setItem('xau_man_d_open', n);
+    cekSinyal();
+  }
+};
 
 tick();
 setInterval(tick, 1000);
+cekSinyal();
+setInterval(cekSinyal, 3000);
 
 var s=D.createElement('script');
 s.src=H+TV_CDN+'/tv.js';
