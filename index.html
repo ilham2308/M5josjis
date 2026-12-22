@@ -12,14 +12,19 @@ html,body{width:100%;height:100%;background:#ffffff;color:#0f172a;overflow:hidde
 .bar{height:48px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;flex-shrink:0}
 .info{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .row{display:flex;align-items:center;gap:5px}
-.dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.6);flex-shrink:0}
+.dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.6);flex-shrink:0;transition:.3s}
+.dot.up{background:#16a34a;box-shadow:0 0 6px rgba(22,163,74,.8)}
+.dot.dn{background:#dc2626;box-shadow:0 0 6px rgba(220,38,38,.8)}
 .pair{color:#d97706;font-weight:800;font-size:11px;letter-spacing:.3px}
 .clk{background:#e2e8f0;color:#1e293b;font-family:monospace;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
 .subrow{display:flex;align-items:center;gap:5px;margin-top:2px}
 .ses{font-size:8.5px;font-weight:700;color:#059669}
 .ses.off{color:#64748b}
 .ses.hot{color:#dc2626}
-.badge{font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px;background:#e2e8f0;color:#475569;white-space:nowrap}
+.badge{font-size:8px;font-weight:800;padding:1px 5px;border-radius:4px;background:#e2e8f0;color:#475569;white-space:nowrap}
+.badge.bull{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.badge.bear{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.badge.err{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
 
 /* Navigation & Signal Slots */
 .nav{display:flex;align-items:center;gap:4px;flex-shrink:0}
@@ -29,6 +34,7 @@ html,body{width:100%;height:100%;background:#ffffff;color:#0f172a;overflow:hidde
 .sig.s-off{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;opacity:.5}
 .sig.b-on{background:#16a34a;color:#fff;border:1px solid #14532d;opacity:1;animation:pulse .7s infinite}
 .sig.s-on{background:#dc2626;color:#fff;border:1px solid #7f1d1d;opacity:1;animation:pulse .7s infinite}
+.sig.sw-on{background:#f59e0b;color:#fff;border:1px solid #92400e;opacity:1;animation:pulse .9s infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1.04)}50%{opacity:.3;transform:scale(.96)}}
 
 .btn{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:5px 7px;border-radius:6px;font-size:9.5px;font-weight:700;cursor:pointer;transition:.15s}
@@ -59,20 +65,22 @@ html,body{width:100%;height:100%;background:#ffffff;color:#0f172a;overflow:hidde
 .itit{font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px}
 .ilist{padding-left:16px;font-size:11px;color:#475569;line-height:1.55}
 .ilist li{margin-bottom:4px}
+.badge-g{background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
+.badge-r{background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:4px;font-weight:800;font-size:10px}
 </style>
 </head>
 <body>
 
 <div class="bar">
   <div class="info">
-    <div class="row">
-      <span class="dot"></span>
+    <div class="row" id="apiBox" title="Klik untuk ganti API Key Twelve Data">
+      <span id="dDot" class="dot"></span>
       <span class="pair">XAU/USD</span>
       <span id="c" class="clk">--:--:--</span>
     </div>
     <div class="subrow">
       <span id="s" class="ses">Memuat...</span>
-      <span id="statusBadge" class="badge">M5 • EMA 20</span>
+      <span id="statusBadge" class="badge">⏳ M15 1/3</span>
     </div>
   </div>
 
@@ -107,32 +115,44 @@ html,body{width:100%;height:100%;background:#ffffff;color:#0f172a;overflow:hidde
   </div>
 
   <div id="iw">
-    <div class="sub i"><span>Catatan Sistem &amp; Workspace</span><span>Ready</span></div>
+    <div class="sub i"><span>Aturan Deteksi M15 (Tutup Sumbu Ekor C1)</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Status Workspace</div>
+        <div class="itit">1. Pembacaan Blok M15 dari 3 Candle M5</div>
         <ul class="ilist">
-          <li>Chart utama menampilkan pasangan <b>XAU/USD</b> pada timeframe <b>M5</b> dengan indikator <b>EMA 20</b>.</li>
-          <li>Mesin deteksi sinyal otomatis sedang dinonaktifkan sementara untuk persiapan pembaruan logika.</li>
+          <li>Sistem membaca blok waktu 15 menit utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b> (terdiri dari Candle M5 ke-1, ke-2, dan ke-3).</li>
+          <li>Sinyal aktif setelah <b>Candle M5 ke-3 resmi tutup (close)</b> untuk siap eksekusi di awal blok M15 berikutnya.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Fitur Pendukung</div>
+        <div class="itit">2. Syarat Wajib Tutup Sumbu Ekor Candle 1</div>
         <ul class="ilist">
-          <li><b>Power:</b> Melihat rangkuman teknikal jangka pendek (M5).</li>
-          <li><b>News:</b> Memantau jadwal rilis berita berdampak tinggi (High Impact).</li>
-          <li><b>Tes UI:</b> Klik label <b>SW</b> di pojok atas untuk menguji animasi tombol sinyal.</li>
+          <li><span class="badge-g">BUY 🔥</span> Candle M5 ke-3 ditutup <b>Hijau (Bullish)</b>, harga <b>Close melewati/di atas ujung ekor atas (High) Candle ke-1</b>, dan ditutup <b>di atas EMA 20</b>.</li>
+          <li><span class="badge-r">SELL 🔥</span> Candle M5 ke-3 ditutup <b>Merah (Bearish)</b>, harga <b>Close melewati/di bawah ujung ekor bawah (Low) Candle ke-1</b>, dan ditutup <b>di bawah EMA 20</b>.</li>
+        </ul>
+      </div>
+      <div class="icard">
+        <div class="itit">3. Pengaturan API Key Cepat</div>
+        <ul class="ilist">
+          <li>Klik teks <b>XAU/USD</b> di pojok kiri atas kapan saja jika ingin mengganti atau memasukkan <b>API Key Twelve Data</b> langsung dari layar tanpa mengedit kode.</li>
         </ul>
       </div>
     </div>
   </div>
 </div>
 <script>
+var DEFAULT_TD_KEY = 'API key Twelve Data';
 var cF='', pL=false, tvInit=false, testMode=false;
 var D=document, H='https://';
 var TV_CDN=['s3','tradingview','com'].join('.');
 
 function E(i){ return D.getElementById(i); }
+
+function getApiKey(){
+  var saved = localStorage.getItem('td_xau_key');
+  if(saved && saved.trim() !== '') return saved.trim();
+  return DEFAULT_TD_KEY;
+}
 
 function tick(){
   var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
@@ -226,20 +246,157 @@ function goInfo(){
   hideAll(); E('bi').className='btn inf'; E('iw').style.display='flex';
 }
 
-E('sigSW').onclick=function(){
+function hitungEMA20(candles){
+  var mult = 2 / (20 + 1);
+  var ema = [candles[0].c];
+  for(var i = 1; i < candles.length; i++){
+    ema.push((candles[i].c - ema[i - 1]) * mult + ema[i - 1]);
+  }
+  return ema;
+}
+
+function analisaBlokM15(candles){
+  if(testMode || !Array.isArray(candles) || candles.length < 30) return;
+
+  var emaArr = hitungEMA20(candles);
+  var liveCandle = candles[candles.length - 1];
+  var dot = E('dDot');
+
+  // Update indikator titik tren langsung terhadap EMA 20
+  var liveEma = emaArr[emaArr.length - 1];
+  dot.className = liveCandle.c >= liveEma ? 'dot up' : 'dot dn';
+
+  // Hitung langkah candle M5 di dalam siklus 15 menit (1/3, 2/3, 3/3)
+  var liveMin = new Date(liveCandle.t).getMinutes();
+  var stepInM15 = Math.floor((liveMin % 15) / 5) + 1;
+
+  // Cari candle M5 ke-3 terakhir yang sudah resmi tutup (menit ke-10, 25, 40, 55)
+  var lastClosedIdx = candles.length - 2;
+  var c3Idx = -1;
+  for(var k = lastClosedIdx; k >= 2; k--){
+    var m = new Date(candles[k].t).getMinutes();
+    if(m % 15 === 10){
+      c3Idx = k;
+      break;
+    }
+  }
+
+  var badge = E('statusBadge'), elB = E('sigB'), elS = E('sigS'), elSW = E('sigSW');
+  if(c3Idx < 2){
+    badge.className = 'badge';
+    badge.innerText = '⏳ M15 ' + stepInM15 + '/3';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+    elSW.className = 'sig sw-off';
+    return;
+  }
+
+  var c1 = candles[c3Idx - 2]; // Candle M5 ke-1 (Open blok M15)
+  var c2 = candles[c3Idx - 1]; // Candle M5 ke-2
+  var c3 = candles[c3Idx];     // Candle M5 ke-3 (Close blok M15)
+  var ema3 = emaArr[c3Idx];
+
+  var validSeq = (c2.t - c1.t === 300000) && (c3.t - c2.t === 300000);
+  var isEntryWindow = (lastClosedIdx === c3Idx) && validSeq;
+
+  // BUY: C3 tutup Hijau, menembus & tutup di atas ujung ekor atas (High) C1, serta di atas EMA 20
+  var isBuyValid = isEntryWindow &&
+    (c3.c > c3.o) &&
+    (c3.c > c1.h) &&
+    (c3.c > ema3);
+
+  // SELL: C3 tutup Merah, menembus & tutup di bawah ujung ekor bawah (Low) C1, serta di bawah EMA 20
+  var isSellValid = isEntryWindow &&
+    (c3.c < c3.o) &&
+    (c3.c < c1.l) &&
+    (c3.c < ema3);
+
+  if(isBuyValid){
+    badge.className = 'badge bull';
+    badge.innerText = '🔺 M15 BULL';
+    elB.className = 'sig b-on'; elB.innerText = 'BUY 🔥';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+    elSW.className = 'sig sw-on';
+  } else if(isSellValid){
+    badge.className = 'badge bear';
+    badge.innerText = '🔻 M15 BEAR';
+    elS.className = 'sig s-on'; elS.innerText = 'SELL 🔥';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+    elSW.className = 'sig sw-on';
+  } else {
+    badge.className = 'badge';
+    badge.innerText = '⏳ M15 ' + stepInM15 + '/3';
+    elB.className = 'sig b-off'; elB.innerText = 'BUY';
+    elS.className = 'sig s-off'; elS.innerText = 'SELL';
+    elSW.className = 'sig sw-off';
+  }
+}
+
+function cekSinyal(){
+  var key = getApiKey();
+  var badge = E('statusBadge');
+  if(!key || key === 'API key Twelve Data'){
+    badge.className = 'badge err';
+    badge.innerText = '🔑 Klik XAU/USD';
+    return;
+  }
+
+  var url = 'https://twelvedata.com' + encodeURIComponent(key);
+
+  fetch(url)
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(data.status === 'error' || !Array.isArray(data.values)){
+        badge.className = 'badge err';
+        badge.innerText = '⚠️ Limit/Key';
+        return;
+      }
+      var list = data.values.slice().reverse().map(function(x){
+        return {
+          t: new Date(x.datetime.replace(' ', 'T') + '+07:00').getTime(),
+          o: parseFloat(x.open),
+          h: parseFloat(x.high),
+          l: parseFloat(x.low),
+          c: parseFloat(x.close)
+        };
+      });
+      analisaBlokM15(list);
+    })
+    .catch(function(){
+      badge.className = 'badge err';
+      badge.innerText = '⚠️ Offline';
+    });
+}
+
+// Klik tulisan XAU/USD di pojok kiri atas untuk simpan API Key langsung di browser
+E('apiBox').style.cursor = 'pointer';
+E('apiBox').onclick = function(){
+  var cur = localStorage.getItem('td_xau_key') || '';
+  var inp = prompt('Masukkan API Key gratis dari TwelveData.com:', cur);
+  if(inp === null) return;
+  localStorage.setItem('td_xau_key', inp.trim());
+  cekSinyal();
+};
+
+// Tombol Tes UI Sinyal
+E('sigSW').onclick = function(){
   if(testMode) return;
-  testMode=true;
-  E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
-  E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
+  testMode = true;
+  E('sigSW').className = 'sig sw-on';
+  E('sigB').className = 'sig b-on'; E('sigB').innerText = 'BUY 🔥';
+  E('sigS').className = 'sig s-on'; E('sigS').innerText = 'SELL 🔥';
   setTimeout(function(){
-    testMode=false;
-    E('sigB').className='sig b-off'; E('sigB').innerText='BUY';
-    E('sigS').className='sig s-off'; E('sigS').innerText='SELL';
+    testMode = false;
+    cekSinyal();
   }, 3000);
 };
 
 tick();
 setInterval(tick, 1000);
+
+// Cek sinyal setiap 2 menit agar kuota gratis 800/hari aman 24 jam penuh
+cekSinyal();
+setInterval(cekSinyal, 120000);
 
 var s=D.createElement('script');
 s.src=H+TV_CDN+'/tv.js';
