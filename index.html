@@ -20,6 +20,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .pat{font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:3px;background:#e2e8f0;color:#475569;white-space:nowrap}
 .pat.bull{background:#dcfce7;color:#166534;border:1px solid #86efac}
 .pat.bear{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.pat.err{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
 .nav{display:flex;align-items:center;gap:2.5px;flex-shrink:0}
 .sig{padding:4px 5px;border-radius:5px;font-size:8.5px;font-weight:800;letter-spacing:.2px;transition:.2s}
 .sig.b-off{background:#dcfce7;color:#15803d;border:1px solid #86efac;opacity:.55}
@@ -53,11 +54,11 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 <body>
 <div class="bar">
   <div class="info">
-    <div class="row" id="dailyBox" title="Cek arah Open Daily"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
+    <div class="row" id="dailyBox" title="Klik untuk atur Open Daily manual"><span id="dDot" class="dot"></span><span class="pair">XAU/USD</span><span id="c" class="clk">--:--:--</span></div>
     <div class="subrow"><span id="s" class="ses">Memuat...</span><span id="patBadge" class="pat">⏳ M15 1/3</span></div>
   </div>
   <div class="nav">
-    <span id="sigSW" class="sig sw-off">SW</span>
+    <span id="sigSW" class="sig sw-off" title="Klik untuk Tes Sinyal">SW</span>
     <span id="sigB" class="sig b-off">BUY</span>
     <span id="sigS" class="sig s-off">SELL</span>
     <button id="b5" class="btn on" onclick="goChart()">M5</button>
@@ -68,34 +69,38 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 </div>
 <div class="main">
   <div id="tv"></div>
-  <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
+  <div id="pw"><div class="sub p"><span>Kekuatan Pasar M5</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Aturan Anatomi M15 (3 Candle M5) + EMA 20</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>Panduan Blok M15 &amp; EMA 20</span><span>Close Resmi</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Siklus Blok 15 Menit (3 Candle M5)</div>
+        <div class="itit">1. Pembagian Siklus 15 Menit</div>
         <ul class="ilist">
-          <li>Sistem membaca blok waktu M15 utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b> (terdiri dari Candle M5 ke-1, ke-2, dan ke-3).</li>
-          <li>Sinyal hanya aktif setelah <b>Candle M5 ke-3 resmi tutup (close)</b> untuk siap entri di candle M5 berikutnya.</li>
+          <li>Detektor memantau kelompok tiga candle M5 pada menit 00, 15, 30, dan 45 tiap jam.</li>
+          <li>Pemicu sinyal hanya menyala sesudah candle M5 urutan ketiga selesai ditutup.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Syarat Sinyal SELL &amp; BUY</div>
+        <div class="itit">2. Ketentuan Sinyal Eksekusi</div>
         <ul class="ilist">
-          <li><span class="badge-r">SELL 🔥</span> <b>(🔻 M15 SWEEP):</b> M5 ke-1 <b>Hijau</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Merah</b> dengan <b>Close di bawah Low (ekor bawah) M5 ke-1</b> serta <b>Close di bawah EMA 20</b>.</li>
-          <li><span class="badge-g">BUY 🔥</span> <b>(🔺 M15 SWEEP):</b> M5 ke-1 <b>Merah</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Hijau</b> dengan <b>Close di atas High (ekor atas) M5 ke-1</b> serta <b>Close di atas EMA 20</b>.</li>
+          <li><span class="badge-r">SELL</span> Candle ke-1 naik, lalu candle ke-3 turun dan ditutup di bawah ekor bawah candle ke-1 serta di bawah garis EMA 20.</li>
+          <li><span class="badge-g">BUY</span> Candle ke-1 turun, lalu candle ke-3 naik dan ditutup di atas ekor atas candle ke-1 serta di atas garis EMA 20.</li>
         </ul>
       </div>
     </div>
   </div>
 </div>
 <script>
-var cF='', pL=false, tvInit=false, testMode=false;
+var cF='', pL=false, tvInit=false, testMode=false, activeProxyIdx=0;
 var D=document, H='https://';
 var TV_CDN=['s3','tradingview','com'].join('.');
-var BN_VIS=['data-api','binance','vision'].join('.')+'/api/v3/klines?symbol=PAXGUSDT';
-var CC_API=['min-api','cryptocompare','com'].join('.')+'/data/v2/';
+
+var PROXIES = [
+  function(u){ return 'https://allorigins.win' + encodeURIComponent(u); },
+  function(u){ return 'https://corsproxy.io?' + encodeURIComponent(u); },
+  function(u){ return 'https://codetabs.com' + encodeURIComponent(u); }
+];
 
 function E(i){ return D.getElementById(i); }
 
@@ -176,40 +181,29 @@ function setDailyDot(curPrice, opPrice){
   var dot=E('dDot'), box=E('dailyBox'), diff=curPrice - opPrice;
   if(diff > 0){
     dot.className='dot up';
-    box.title='Candle Daily NAIK (+'+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
+    box.title='Daily NAIK (+'+diff.toFixed(2)+' dari Open '+opPrice.toFixed(2)+')';
   } else if(diff < 0){
     dot.className='dot dn';
-    box.title='Candle Daily TURUN ('+diff.toFixed(2)+' dari Open Daily '+opPrice.toFixed(2)+')';
+    box.title='Daily TURUN ('+diff.toFixed(2)+' dari Open '+opPrice.toFixed(2)+')';
   } else {
     dot.className='dot';
-    box.title='Harga sama dengan Open Daily ('+opPrice.toFixed(2)+')';
+    box.title='Harga sejajar Open Daily ('+opPrice.toFixed(2)+')';
   }
 }
-
-function updateDailyBias(curPrice){
+function updateDailyBias(curPrice, autoOpen){
   var manDate = localStorage.getItem('xau_man_d_date');
   var manOpen = parseFloat(localStorage.getItem('xau_man_d_open'));
   if(manDate === todayKey() && !isNaN(manOpen) && manOpen > 0){
     setDailyDot(curPrice, manOpen);
     return;
   }
-  fetch(H+BN_VIS+'&interval=1d&limit=1')
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){
-      if(!Array.isArray(d) || !d.length) throw 0;
-      setDailyDot(curPrice, parseFloat(d[0][1]));
-    })
-    .catch(function(){
-      fetch(H+CC_API+'histoday?fsym=PAXG&tsym=USD&limit=1')
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          var arr = res.Data.Data;
-          setDailyDot(curPrice, parseFloat(arr[arr.length-1].open));
-        }).catch(function(){});
-    });
+  if(!isNaN(autoOpen) && autoOpen > 0){
+    setDailyDot(curPrice, autoOpen);
+  }
 }
-function analisaBlokM15(candles){
-  if(testMode || !Array.isArray(candles) || candles.length < 30) return;
+
+function analisaBlokM15(candles, autoDailyOpen){
+  if(testMode || !Array.isArray(candles) || candles.length < 25) return;
 
   var mult = 2 / (20 + 1), emaArr = [candles[0].c];
   for(var i = 1; i < candles.length; i++){
@@ -217,7 +211,7 @@ function analisaBlokM15(candles){
   }
 
   var liveCandle = candles[candles.length - 1];
-  updateDailyBias(liveCandle.c);
+  updateDailyBias(liveCandle.c, autoDailyOpen);
 
   var liveMin = new Date(liveCandle.t).getUTCMinutes();
   var stepInM15 = Math.floor((liveMin % 15) / 5) + 1;
@@ -275,25 +269,61 @@ function analisaBlokM15(candles){
   }
 }
 
-function cekSinyal(){
-  fetch(H+BN_VIS+'&interval=5m&limit=60')
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(k){
-      var list = k.map(function(x){
-        return {t:x[0], o:parseFloat(x[1]), h:parseFloat(x[2]), l:parseFloat(x[3]), c:parseFloat(x[4])};
+function parseYahooData(data){
+  if(!data || !data.chart || !data.chart.result || !data.chart.result[0]) return null;
+  var res = data.chart.result[0];
+  var ts = res.timestamp || [];
+  var q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) ? res.indicators.quote[0] : null;
+  if(!q || !ts.length) return null;
+
+  var list = [];
+  for(var i = 0; i < ts.length; i++){
+    if(q.open[i] != null && q.high[i] != null && q.low[i] != null && q.close[i] != null){
+      list.push({
+        t: ts[i] * 1000,
+        o: parseFloat(q.open[i]),
+        h: parseFloat(q.high[i]),
+        l: parseFloat(q.low[i]),
+        c: parseFloat(q.close[i])
       });
-      analisaBlokM15(list);
+    }
+  }
+  var prevClose = (res.meta && res.meta.chartPreviousClose) ? parseFloat(res.meta.chartPreviousClose) : NaN;
+  return { candles: list, dailyRef: prevClose };
+}
+
+function fetchWithFallback(symbol, proxyIdx, doneCb, failCb){
+  if(proxyIdx >= PROXIES.length){ failCb(); return; }
+  var rawUrl = 'https://yahoo.com' + symbol + '?interval=5m&range=1d&_t=' + Date.now();
+  var target = PROXIES[proxyIdx](rawUrl);
+
+  fetch(target)
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(json){
+      var parsed = parseYahooData(json);
+      if(!parsed || parsed.candles.length < 25) throw 0;
+      activeProxyIdx = proxyIdx;
+      doneCb(parsed);
     })
     .catch(function(){
-      fetch(H+CC_API+'histominute?fsym=PAXG&tsym=USD&limit=60&aggregate=5')
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          var list = res.Data.Data.map(function(x){
-            return {t:x.time*1000, o:parseFloat(x.open), h:parseFloat(x.high), l:parseFloat(x.low), c:parseFloat(x.close)};
-          });
-          analisaBlokM15(list);
-        }).catch(function(){});
+      fetchWithFallback(symbol, proxyIdx + 1, doneCb, failCb);
     });
+}
+
+function cekSinyal(){
+  fetchWithFallback('XAUUSD%3DX', activeProxyIdx, function(parsed){
+    analisaBlokM15(parsed.candles, parsed.dailyRef);
+  }, function(){
+    fetchWithFallback('GC%3DF', 0, function(parsed){
+      analisaBlokM15(parsed.candles, parsed.dailyRef);
+    }, function(){
+      if(!testMode){
+        var pb = E('patBadge');
+        pb.className = 'pat err';
+        pb.innerText = '⚠️ Cek Koneksi';
+      }
+    });
+  });
 }
 
 E('sigSW').style.cursor='pointer';
@@ -308,7 +338,7 @@ E('sigSW').onclick=function(){
 
 E('dailyBox').style.cursor='pointer';
 E('dailyBox').onclick=function(){
-  var v=prompt('Masukkan harga OPEN Daily awal hari dari broker kamu (kosongkan untuk otomatis):');
+  var v=prompt('Masukkan harga OPEN Daily awal hari dari Exness (kosongkan untuk otomatis):');
   if(v===null) return;
   var cl=v.trim().replace(',','.');
   if(cl===''){
@@ -328,7 +358,7 @@ E('dailyBox').onclick=function(){
 tick();
 setInterval(tick, 1000);
 cekSinyal();
-setInterval(cekSinyal, 3000);
+setInterval(cekSinyal, 5000);
 
 var s=D.createElement('script');
 s.src=H+TV_CDN+'/tv.js';
