@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD M5 EMA 20 + M15 Dual Pattern</title>
+<title>XAU/USD M5 EMA 20 + M15 Multi Pattern</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -71,27 +71,27 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Aturan Anatomi M15 (2 Pola Aktif) + EMA 20</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>Aturan Anatomi M5 + Candle M15 + EMA 20</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
-        <div class="itit">1. Siklus Blok 15 Menit (3 Candle M5)</div>
+        <div class="itit">1. Siklus Blok 15 Menit &amp; Filter EMA 20</div>
         <ul class="ilist">
-          <li>Sistem membaca blok waktu M15 utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b> (terdiri dari Candle M5 ke-1, ke-2, dan ke-3).</li>
-          <li>Sinyal hanya aktif setelah <b>Candle M5 ke-3 resmi tutup (close)</b> untuk siap entri di candle M5 berikutnya.</li>
+          <li>Sistem membaca blok waktu M15 utuh: <b>00–15</b>, <b>15–30</b>, <b>30–45</b>, dan <b>45–00</b>.</li>
+          <li>Semua sinyal wajib <b>Confirmed Close</b> dan searah <b>EMA 20</b> (BUY di atas EMA 20, SELL di bawah EMA 20).</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Pola Pertama: M15 Sweep (Pembalikan)</div>
+        <div class="itit">2. Pola Anatomi 3 Candle M5 (Dalam 1 Blok M15)</div>
         <ul class="ilist">
-          <li><span class="badge-r">SELL 🔥</span> <b>(🔻 M15 SWEEP):</b> M5 ke-1 <b>Hijau</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Merah</b> dengan <b>Close di bawah ekor bawah M5 ke-1</b> &amp; <b>Close di bawah EMA 20</b>.</li>
-          <li><span class="badge-g">BUY 🔥</span> <b>(🔺 M15 SWEEP):</b> M5 ke-1 <b>Merah</b> &rarr; M5 ke-2 Hijau/Merah &rarr; M5 ke-3 <b>Hijau</b> dengan <b>Close di atas ekor atas M5 ke-1</b> &amp; <b>Close di atas EMA 20</b>.</li>
+          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 SWEEP):</b> M5 ke-1 berlawanan arah &rarr; M5 ke-2 bebas &rarr; M5 ke-3 berbalik arah &amp; <b>Close menembus ekor M5 ke-1</b>.</li>
+          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(3x BEAR/BULL M15):</b> M5 ke-1, ke-2, dan ke-3 searah beruntun dan masing-masing <b>Close menembus ekor candle sebelumnya</b>.</li>
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">3. Pola Kedua: 3 Candle Beruntun (Penerusan)</div>
+        <div class="itit">3. Pola 2 Candle M15 Utuh (M15-1 &rarr; M15-2)</div>
         <ul class="ilist">
-          <li><span class="badge-r">SELL 🔥</span> <b>(🔻 3x BEAR M15):</b> M5 ke-1 <b>Merah</b> &rarr; M5 ke-2 <b>Merah</b> (Close tembus ekor bawah M5 ke-1) &rarr; M5 ke-3 <b>Merah</b> (Close tembus ekor bawah M5 ke-2) &amp; <b>Close di bawah EMA 20</b>.</li>
-          <li><span class="badge-g">BUY 🔥</span> <b>(🔺 3x BULL M15):</b> M5 ke-1 <b>Hijau</b> &rarr; M5 ke-2 <b>Hijau</b> (Close tembus ekor atas M5 ke-1) &rarr; M5 ke-3 <b>Hijau</b> (Close tembus ekor atas M5 ke-2) &amp; <b>Close di atas EMA 20</b>.</li>
+          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 REV - Pembalikan):</b> M15 ke-1 Hijau &rarr; M15 ke-2 Merah dengan <b>Close menembus ekor bawah M15 ke-1</b> (dan sebaliknya untuk BUY).</li>
+          <li><span class="badge-r">SELL 🔥</span> / <span class="badge-g">BUY 🔥</span> <b>(M15 CONT - Penerusan):</b> M15 ke-1 Hijau &rarr; M15 ke-2 Hijau dengan <b>Close menembus ekor atas M15 ke-1</b> (dan sebaliknya untuk SELL).</li>
         </ul>
       </div>
     </div>
@@ -231,7 +231,7 @@ function analisaBlokM15(candles){
 
   var lastClosedIdx = candles.length - 2;
   var c3Idx = -1;
-  for(var k = lastClosedIdx; k >= 2; k--){
+  for(var k = lastClosedIdx; k >= 5; k--){
     var m = new Date(candles[k].t).getUTCMinutes();
     if(m % 15 === 10){
       c3Idx = k;
@@ -240,55 +240,93 @@ function analisaBlokM15(candles){
   }
 
   var pb = E('patBadge'), elB = E('sigB'), elS = E('sigS');
-  if(c3Idx < 2){
+  if(c3Idx < 5){
     pb.className = 'pat'; pb.innerText = '⏳ M15 ' + stepInM15 + '/3';
     elB.className = 'sig b-off'; elB.innerText = 'BUY';
     elS.className = 'sig s-off'; elS.innerText = 'SELL';
     return;
   }
 
+  // 3 Candle M5 untuk Blok M15 terbaru (M15 ke-2)
   var c1 = candles[c3Idx - 2];
   var c2 = candles[c3Idx - 1];
   var c3 = candles[c3Idx];
   var ema3 = emaArr[c3Idx];
 
-  var validSeq = (c2.t - c1.t === 300000) && (c3.t - c2.t === 300000);
+  // 3 Candle M5 untuk Blok M15 sebelumnya (M15 ke-1)
+  var p1 = candles[c3Idx - 5];
+  var p2 = candles[c3Idx - 4];
+  var p3 = candles[c3Idx - 3];
+
+  var validSeq = (c2.t - c1.t === 300000) && (c3.t - c2.t === 300000) &&
+                 (p2.t - p1.t === 300000) && (p3.t - p2.t === 300000) &&
+                 (c1.t - p3.t === 300000);
   var isEntryWindow = (lastClosedIdx === c3Idx) && validSeq;
 
-  // POLA 1: M15 Sweep (M5 1 Hijau -> M5 2 bebas -> M5 3 Merah close < Low M5 1 & < EMA 20)
+  // Konstruksi OHLC Candle M15 ke-1 (sebelumnya) dan M15 ke-2 (terbaru)
+  var m15_1 = {
+    o: p1.o,
+    h: Math.max(p1.h, p2.h, p3.h),
+    l: Math.min(p1.l, p2.l, p3.l),
+    c: p3.c
+  };
+  var m15_2 = {
+    o: c1.o,
+    h: Math.max(c1.h, c2.h, c3.h),
+    l: Math.min(c1.l, c2.l, c3.l),
+    c: c3.c
+  };
+
+  // --- POLA ANATOMI M5 (Dalam 1 Blok M15) ---
   var isSellSweep = isEntryWindow &&
-    (c1.c > c1.o) &&
-    (c3.c < c3.o) &&
-    (c3.c < c1.l) &&
-    (c3.c < ema3);
+    (c1.c > c1.o) && (c3.c < c3.o) && (c3.c < c1.l) && (c3.c < ema3);
 
   var isBuySweep = isEntryWindow &&
-    (c1.c < c1.o) &&
-    (c3.c > c3.o) &&
-    (c3.c > c1.h) &&
-    (c3.c > ema3);
+    (c1.c < c1.o) && (c3.c > c3.o) && (c3.c > c1.h) && (c3.c > ema3);
 
-  // POLA 2: 3 Candle Beruntun (M5 1 Merah -> M5 2 Merah < Low 1 -> M5 3 Merah < Low 2 & < EMA 20)
   var isSell3Bear = isEntryWindow &&
     (c1.c < c1.o) &&
     (c2.c < c2.o) && (c2.c < c1.l) &&
-    (c3.c < c3.o) && (c3.c < c2.l) &&
-    (c3.c < ema3);
+    (c3.c < c3.o) && (c3.c < c2.l) && (c3.c < ema3);
 
   var isBuy3Bull = isEntryWindow &&
     (c1.c > c1.o) &&
     (c2.c > c2.o) && (c2.c > c1.h) &&
-    (c3.c > c3.o) && (c3.c > c2.h) &&
-    (c3.c > ema3);
+    (c3.c > c3.o) && (c3.c > c2.h) && (c3.c > ema3);
 
-  if(isBuySweep || isBuy3Bull){
-    pb.className = 'pat bull';
-    pb.innerText = isBuySweep ? '🔺 M15 SWEEP' : '🔺 3x BULL M15';
+  // --- POLA 2 CANDLE M15 UTUH (M15 ke-1 -> M15 ke-2) ---
+  // M15 Reversal: M15-1 Hijau -> M15-2 Merah tembus ekor bawah M15-1 (dan sebaliknya)
+  var isM15RevSell = isEntryWindow &&
+    (m15_1.c > m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
+
+  var isM15RevBuy = isEntryWindow &&
+    (m15_1.c < m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
+
+  // M15 Continuation: M15-1 Hijau -> M15-2 Hijau tembus ekor atas M15-1 (dan sebaliknya)
+  var isM15ContBuy = isEntryWindow &&
+    (m15_1.c > m15_1.o) && (m15_2.c > m15_2.o) && (m15_2.c > m15_1.h) && (m15_2.c > ema3);
+
+  var isM15ContSell = isEntryWindow &&
+    (m15_1.c < m15_1.o) && (m15_2.c < m15_2.o) && (m15_2.c < m15_1.l) && (m15_2.c < ema3);
+
+  var buyLabel = '';
+  if(isBuySweep) buyLabel = '🔺 M15 SWEEP';
+  else if(isBuy3Bull) buyLabel = '🔺 3x BULL M15';
+  else if(isM15RevBuy) buyLabel = '🔺 M15 REV';
+  else if(isM15ContBuy) buyLabel = '🔺 M15 CONT';
+
+  var sellLabel = '';
+  if(isSellSweep) sellLabel = '🔻 M15 SWEEP';
+  else if(isSell3Bear) sellLabel = '🔻 3x BEAR M15';
+  else if(isM15RevSell) sellLabel = '🔻 M15 REV';
+  else if(isM15ContSell) sellLabel = '🔻 M15 CONT';
+
+  if(buyLabel){
+    pb.className = 'pat bull'; pb.innerText = buyLabel;
     elB.className = 'sig b-on'; elB.innerText = 'BUY 🔥';
     elS.className = 'sig s-off'; elS.innerText = 'SELL';
-  } else if(isSellSweep || isSell3Bear){
-    pb.className = 'pat bear';
-    pb.innerText = isSellSweep ? '🔻 M15 SWEEP' : '🔻 3x BEAR M15';
+  } else if(sellLabel){
+    pb.className = 'pat bear'; pb.innerText = sellLabel;
     elS.className = 'sig s-on'; elS.innerText = 'SELL 🔥';
     elB.className = 'sig b-off'; elB.innerText = 'BUY';
   } else {
@@ -323,7 +361,7 @@ E('sigSW').style.cursor='pointer';
 E('sigSW').onclick=function(){
   if(testMode) return;
   testMode=true;
-  E('patBadge').className='pat bear'; E('patBadge').innerText='🔻 M15 SWEEP';
+  E('patBadge').className='pat bull'; E('patBadge').innerText='🔺 M15 CONT';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
   E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
   setTimeout(function(){ testMode=false; cekSinyal(); }, 4000);
