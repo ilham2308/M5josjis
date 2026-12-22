@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div id="pw"><div class="sub p"><span>Buyer vs Seller (M5)</span><span>Live</span></div><div id="pbox"></div></div>
   <div id="nw"><div class="sub n"><span id="tgl">Kalender</span><div><button id="fh" class="fbtn r" onclick="loadN('1')">Kuat</button> <button id="fa" class="fbtn" onclick="loadN('-1,0,1')">Semua</button></div></div><div id="nbox"></div></div>
   <div id="iw">
-    <div class="sub i"><span>Scanner M5/M15 + Note SnD &amp; Breakout M30/H1</span><span>Confirmed Close</span></div>
+    <div class="sub i"><span>Scanner M5/M15 + Note Strict Close M30/H1</span><span>Confirmed Close</span></div>
     <div class="igrid">
       <div class="icard">
         <div class="itit">1. Sinyal Utama M15 (Kedip BUY 🔥 / SELL 🔥)</div>
@@ -90,10 +90,10 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
         </ul>
       </div>
       <div class="icard">
-        <div class="itit">2. Note Khusus M30 &amp; H1 (Muncul Otomatis di Atas Chart)</div>
+        <div class="itit">2. Note Khusus M30 &amp; H1 (Syarat Wajib Close Tembus Ekor)</div>
         <ul class="ilist">
-          <li><span class="badge-g">💎 RBR / DBR</span> &amp; <span class="badge-r">💎 DBD / RBD</span> <b>(Zona SnD M30 &amp; H1):</b> Otomatis muncul di pita note atas saat candle M30 atau H1 membentuk pola SnD valid.</li>
-          <li><span class="badge-y">⚡ Tembus Ekor High / Low (M30 &amp; H1):</b> Muncul peringatan khusus di atas chart jika candle M30/H1 yang baru tutup menembus ekor atas (High) atau ekor bawah (Low) candle sebelumnya.</li>
+          <li><span class="badge-y">⚡ Wajib Close Tembus Ekor:</span> Note M30 atau H1 <b>hanya ditulis</b> apabila penutupan candle (<b>Close</b>) benar-benar ditutup melewati ekor High atau Low candle sebelumnya (sekadar ekor menyentuh diabaikan).</li>
+          <li><span class="badge-g">💎 RBR / DBR</span> &amp; <span class="badge-r">💎 DBD / RBD</span> <b>(Zona SnD M30 &amp; H1):</b> Ikut ditampilkan pada note apabila penutupan candle valid menembus ekor Base dan candle sebelumnya.</li>
         </ul>
       </div>
     </div>
@@ -250,9 +250,20 @@ function analisaHTF(candles, tfLabel){
   var idx = candles.length - 2; // Candle M30 / H1 terakhir yang sudah CLOSE
   var c0 = candles[idx], c1 = candles[idx - 1];
   var b0 = Math.abs(c0.c - c0.o);
-  var sndFound = '', wickFound = '', dir = '';
 
-  // 1. Cek Pola SnD (RBR, DBD, RBD, DBR)
+  // SYARAT MUTLAK: Harga CLOSE wajib benar-benar menembus ekor High/Low candle sebelumnya
+  var closeBreakHigh = c0.c > c1.h;
+  var closeBreakLow  = c0.c < c1.l;
+
+  if(!closeBreakHigh && !closeBreakLow){
+    htfStatus[tfLabel] = null;
+    renderHtfNote();
+    return;
+  }
+
+  var sndFound = '', dir = closeBreakHigh ? 'bull' : 'bear';
+
+  // Cek Pola SnD (RBR, DBD, RBD, DBR) yang penutupannya juga menembus ekor Base & candle sebelumnya
   for(var baseLen = 1; baseLen <= 3; baseLen++){
     var imp = candles[idx - baseLen - 1];
     if(!imp) continue;
@@ -266,11 +277,11 @@ function analisaHTF(candles, tfLabel){
         if(candles[b].h > bHigh) bHigh=candles[b].h;
         if(candles[b].l < bLow) bLow=candles[b].l;
       }
-      if(validB && bLow >= imp.o && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.45){
-        sndFound = '💎 RBR'; dir = 'bull'; break;
+      if(validB && bLow >= imp.o && closeBreakHigh && c0.c > c0.o && c0.c > bHigh && b0 > impBody*0.45){
+        sndFound = '💎 RBR'; break;
       }
-      if(validB && bLow >= imp.o && c0.c < c0.o && c0.c < bLow && b0 > impBody*0.45){
-        sndFound = '💎 RBD'; dir = 'bear'; break;
+      if(validB && bLow >= imp.o && closeBreakLow && c0.c < c0.o && c0.c < bLow && b0 > impBody*0.45){
+        sndFound = '💎 RBD'; break;
       }
     }
 
@@ -281,42 +292,23 @@ function analisaHTF(candles, tfLabel){
         if(candles[d].h > dHigh) dHigh=candles[d].h;
         if(candles[d].l < dLow) dLow=candles[d].l;
       }
-      if(validD && dHigh <= imp.o && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.45){
-        sndFound = '💎 DBD'; dir = 'bear'; break;
+      if(validD && dHigh <= imp.o && closeBreakLow && c0.c < c0.o && c0.c < dLow && b0 > impBody*0.45){
+        sndFound = '💎 DBD'; break;
       }
-      if(validD && dHigh <= imp.o && c0.c > c0.o && c0.c > dHigh && b0 > impBody*0.45){
-        sndFound = '💎 DBR'; dir = 'bull'; break;
+      if(validD && dHigh <= imp.o && closeBreakHigh && c0.c > c0.o && c0.c > dHigh && b0 > impBody*0.45){
+        sndFound = '💎 DBR'; break;
       }
     }
   }
 
-  // 2. Cek Penembusan Ekor High / Low Candle Sebelumnya
-  if(c0.c > c1.h){
-    wickFound = 'Close Tembus Ekor High ▲';
-    if(!dir) dir = 'bull';
-  } else if(c0.c < c1.l){
-    wickFound = 'Close Tembus Ekor Low ▼';
-    if(!dir) dir = 'bear';
-  } else if(c0.h > c1.h && c0.l >= c1.l){
-    wickFound = 'Sapu Ekor High ▲';
-    if(!dir) dir = 'bull';
-  } else if(c0.l < c1.l && c0.h <= c1.h){
-    wickFound = 'Sapu Ekor Low ▼';
-    if(!dir) dir = 'bear';
-  }
+  var jam = new Date(c0.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+  var wickTxt = closeBreakHigh ? 'Close Tembus Ekor High ▲' : 'Close Tembus Ekor Low ▼';
+  var labelFull = sndFound ? (sndFound + ' + ' + wickTxt) : wickTxt;
 
-  if(sndFound || wickFound){
-    var jam = new Date(c0.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
-    var parts = [];
-    if(sndFound) parts.push(sndFound);
-    if(wickFound) parts.push(wickFound);
-    htfStatus[tfLabel] = {
-      dir: dir,
-      text: '[' + tfLabel + ' ' + jam + '] ' + parts.join(' + ')
-    };
-  } else {
-    htfStatus[tfLabel] = null;
-  }
+  htfStatus[tfLabel] = {
+    dir: dir,
+    text: '[' + tfLabel + ' ' + jam + '] ' + labelFull
+  };
   renderHtfNote();
 }
 
@@ -430,7 +422,7 @@ E('sigSW').onclick=function(){
   E('patBadge').className='pat bull'; E('patBadge').innerText='🔺 M15 CONT';
   E('sigB').className='sig b-on'; E('sigB').innerText='BUY 🔥';
   E('sigS').className='sig s-on'; E('sigS').innerText='SELL 🔥';
-  E('htfTxt').innerText='📌 [H1] 💎 DBR + Close Tembus Ekor High ▲  |  [M30] Sapu Ekor High ▲';
+  E('htfTxt').innerText='📌 [H1] 💎 DBR + Close Tembus Ekor High ▲  |  [M30] Close Tembus Ekor High ▲';
   E('htfNote').className='htf-note bull'; E('htfNote').style.display='flex';
   setTimeout(function(){ testMode=false; E('htfNote').style.display='none'; cekSinyal(); }, 4000);
 };
